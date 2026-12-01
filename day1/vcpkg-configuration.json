@@ -1,0 +1,15 @@
+{
+  "default-registry": {
+    "kind": "git",
+    "repository": "https://github.com/microsoft/vcpkg",
+    "baseline": "07f4812200df3d3c931c0c8a6081d3b21fe2bf9f"
+  },
+  "registries": [
+    {
+      "kind": "git",
+      "repository": "https://github.com/KVadym-del/RIO",
+      "baseline": "8d2e8d1b41585e6e21cb505f3b6c6a7b04d6e026",
+      "packages": [ "rio" ]
+    }
+  ]
+}

@@ -1,0 +1,11 @@
+{
+  "name": "aoc-day1",
+  "version-string": "0.1.0",
+  "dependencies": [
+    "fmt",
+    {
+      "name": "rio",
+      "features": [ "mimalloc" ]
+    }
+  ]
+}
