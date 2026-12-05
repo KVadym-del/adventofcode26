@@ -1,0 +1,27 @@
+{
+  "langrev": "1",
+  "version": "0.1.0",
+  "sources": [ "src/**" ],
+  "build-dir": "build",
+  "output": ".",
+  "opt": "O2",
+  "targets": {
+    "day5": {
+      "type": "executable",
+      "linker-search-paths": [ "vendor/rio-0.1.0-linux-shared-portable/lib" ],
+      "linked-libraries": [ "rio" ],
+      "link-args": [ "-Wl,-rpath,'$ORIGIN/vendor/rio-0.1.0-linux-shared-portable/lib'" ]
+    },
+    "day5-static": {
+      "type": "executable",
+      "linker-search-paths": [ "vendor/rio-0.1.0-linux-static/lib" ],
+      "linked-libraries": [ "rio", "stdc++", "uring" ]
+    },
+    "day5-test": {
+      "type": "test",
+      "linker-search-paths": [ "vendor/rio-0.1.0-linux-shared-portable/lib" ],
+      "linked-libraries": [ "rio" ],
+      "link-args": [ "-Wl,-rpath,'$ORIGIN/vendor/rio-0.1.0-linux-shared-portable/lib'" ]
+    }
+  }
+}
