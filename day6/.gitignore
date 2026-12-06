@@ -1,0 +1,7 @@
+day6
+day6-static
+build/
+vendor/
+*.txt
+
+*.o
