@@ -9,7 +9,7 @@ end
 local MAX_EXACT = 2 ^ 53
 
 local function triangle(k: integer): integer
-	return k * (k + 1) // 2
+    return k * (k + 1)
 end
 
 local function covering_step(q: integer): integer

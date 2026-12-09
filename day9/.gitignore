@@ -1,0 +1,10 @@
+build/
+vendor/
+*.txt
+nob
+nob.exe
+nob.old
+nob.exe.old
+*.obj
+*.pdb
+*.ilk
