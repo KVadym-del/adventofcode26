@@ -1,0 +1,16 @@
+[package]
+name = "day10"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+pathfinding = "4.17.0"
+
+[build-dependencies]
+pathfinding = "4.17.0"
+
+[profile.dev.build-override]
+opt-level = 3
+
+[profile.release.build-override]
+opt-level = 3

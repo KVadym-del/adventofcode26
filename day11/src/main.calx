@@ -1,0 +1,176 @@
+import std.env.{args}
+import std.fs.{read_text}
+
+const ITEM: i64 = 2026
+
+enum Op {
+    Add(i64)
+    SubFrom(i64)
+}
+
+enum Cond {
+    Always
+    Less(i64)
+    Greater(i64)
+}
+
+struct Instr {
+    op: Op
+    cond: Cond
+}
+
+fn parse_num(text: String, line: String) -> i64 ! String {
+    let n = i64.parse(text.trim()) else {
+        fail "bad number `{text}` in `{line}`"
+    }
+    return n
+}
+
+fn parse_cond(text: String, line: String) -> Cond ! String {
+    if text.starts_with("< ") {
+        return Cond.Less(try parse_num(text[2..], line))
+    }
+    if text.starts_with("> ") {
+        return Cond.Greater(try parse_num(text[2..], line))
+    }
+    fail "bad condition `{text}` in `{line}`"
+}
+
+fn parse_op(text: String, line: String) -> Op ! String {
+    let rhs = text.trim_prefix("acc = ")
+    if rhs.starts_with("acc + ") {
+        return Op.Add(try parse_num(rhs[6..], line))
+    }
+    if rhs.ends_with(" - acc") {
+        return Op.SubFrom(try parse_num(rhs[..rhs.len() - 6], line))
+    }
+    fail "bad instruction `{line}`"
+}
+
+fn parse_line(line: String) -> Instr ! String {
+    if let (op, cond) = line.split_once(" if acc ") {
+        return Instr { op: try parse_op(op, line), cond: try parse_cond(cond, line) }
+    }
+    return Instr { op: try parse_op(line, line), cond: Cond.Always }
+}
+
+fn parse(text: String) -> List<Instr> ! String {
+    var program = List<Instr>()
+    for line in text.lines() {
+        let t = line.trim()
+        if t.is_empty() {
+            continue
+        }
+        program.push(try parse_line(t))
+    }
+    return program
+}
+
+fn holds(cond: Cond, acc: i64) -> bool {
+    return match cond {
+        Always => true,
+        Less(y) => acc < y,
+        Greater(y) => acc > y,
+    }
+}
+
+fn apply(op: Op, acc: i64) -> i64 {
+    return match op {
+        Add(x) => acc + x,
+        SubFrom(x) => x - acc,
+    }
+}
+
+fn run(program: List<Instr>, start: i64) -> i64 {
+    var acc = start
+    for instr in program {
+        if holds(instr.cond, acc) {
+            acc = apply(instr.op, acc)
+        }
+    }
+    return acc
+}
+
+fn region(cond: Cond) -> (i64, i64) {
+    return match cond {
+        Always => (i64.MIN, i64.MAX),
+        Less(y) => (i64.MIN, y - 1),
+        Greater(y) => (y + 1, i64.MAX),
+    }
+}
+
+fn outside(cond: Cond) -> (i64, i64)? {
+    return match cond {
+        Always => none,
+        Less(y) => some((y, i64.MAX)),
+        Greater(y) => some((i64.MIN, y)),
+    }
+}
+
+fn undo(op: Op, lo: i64, hi: i64) -> (i64, i64) {
+    return match op {
+        Add(x) => (lo - x, hi - x),
+        SubFrom(x) => (x - hi, x - lo),
+    }
+}
+
+fn push_meet(out: mut List<(i64, i64)>, a: (i64, i64), b: (i64, i64)) {
+    let lo = a.0.max(b.0)
+    let hi = a.1.min(b.1)
+    if lo <= hi {
+        out.push((lo, hi))
+    }
+}
+
+fn merge(ranges: mut List<(i64, i64)>) -> List<(i64, i64)> {
+    ranges.sort()
+    var out = List<(i64, i64)>()
+    for r in ranges {
+        let n = out.len()
+        if n > 0 and out[n - 1].1 >= r.0 - 1 {
+            out[n - 1].1 = out[n - 1].1.max(r.1)
+        } else {
+            out.push(r)
+        }
+    }
+    return out
+}
+
+fn preimage(program: List<Instr>, target: i64) -> List<(i64, i64)> {
+    var set: List<(i64, i64)> = [(target, target)]
+    var i = program.len()
+    while i > 0 {
+        i -= 1
+        let instr = program[i]
+        let holds_in = region(instr.cond)
+        let fails_in = outside(instr.cond)
+        var next = List<(i64, i64)>()
+        for r in set {
+            push_meet(mut next, undo(instr.op, r.0, r.1), holds_in)
+            if let f = fails_in {
+                push_meet(mut next, r, f)
+            }
+        }
+        set = merge(mut next)
+    }
+    return set
+}
+
+fn count(ranges: List<(i64, i64)>) -> i64 {
+    var total: i64 = 0
+    for r in ranges {
+        total += r.1 - r.0 + 1
+    }
+    return total
+}
+
+fn main() ! Error {
+    let a = args()
+    let path: String = if a.len() > 0 { a[0].copy() } else { "input.txt" }
+    let text = try read_text(path) else {
+        fail "{path} isn't UTF-8"
+    }
+    let program = try parse(text)
+    println("Part 1: {run(program, ITEM)}")
+    println("Part 2: {count(preimage(program, ITEM))}")
+}
